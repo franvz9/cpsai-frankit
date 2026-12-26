@@ -51,12 +51,19 @@ const UI_FRAGMENTS = {
   "失败：": "Failed: "
 };
 
-/** 是否显示英文：全局 __cpsUiLang = 'en' | 'zh' 可强制；否则按界面语言判断（中文系 → 中文） */
+/**
+ * 是否显示英文。优先级：全局 __cpsUiLang = 'en' | 'zh'（强制）→ Obsidian 语言设置
+ * （localStorage.language，用户在 Obsidian 里改语言只改这里，系统语言不变）→ moment 语言
+ * → 系统语言。中文系一律显示中文。
+ */
 function uiIsEn() {
   const o = globalThis.__cpsUiLang;
   if (o === 'en' || o === 'zh') return o === 'en';
   try {
-    const l = String(globalThis.navigator?.language ?? globalThis.localStorage?.getItem('language') ?? 'zh').toLowerCase();
+    const ls = String(globalThis.localStorage?.getItem('language') ?? '').trim().toLowerCase();
+    const ml = String(globalThis.moment?.locale?.() ?? '').trim().toLowerCase();
+    const nav = String(globalThis.navigator?.language ?? 'zh').trim().toLowerCase();
+    const l = (ls && ls !== 'default' ? ls : '') || (ml || '') || nav || 'zh';
     return !l.startsWith('zh');
   } catch { return false; }
 }
