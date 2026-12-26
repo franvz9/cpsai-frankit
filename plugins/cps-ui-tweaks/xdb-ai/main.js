@@ -146,6 +146,9 @@ function trObserve(root) {
 
 /* ================================ 模块 1：会话列表折叠 ================================ */
 
+/** 「最近」分组在各语言下的标题 */
+const HEADING_ALIASES = Object.freeze(['最近', 'Recent']);
+
 const CollapseModule = {
   id: 'collapse',
   label: '会话列表折叠',
@@ -178,7 +181,8 @@ const CollapseModule = {
     for (const block of blocks) {
       const heading = block.querySelector('.xdb--SessionListHeading');
       if (!heading) continue;
-      if (heading.textContent.trim() !== mod.settings.label) continue;
+      // 分组标题随应用语言变化（最近 / Recent）；内置别名 + 用户自定义文字任一命中即可
+      if (!HEADING_ALIASES.includes(heading.textContent.trim()) && heading.textContent.trim() !== mod.settings.label) continue;
       const active = mod.settings.enabled;
       if (active) {
         if (!heading.hasAttribute(this.ATTR)) heading.setAttribute(this.ATTR, '');
