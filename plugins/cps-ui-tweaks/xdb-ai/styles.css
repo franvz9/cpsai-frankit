@@ -1,0 +1,145 @@
+/* cps-ui-tweaks —— 合并自三个插件的样式
+ * ① 会话列表折叠（原 session-list-collapse）
+ * ② 数据库视图标签动作按钮（原 view-tab-actions）
+ * ③ 文件树右侧栏（无样式）
+ */
+
+/* ---------- ① 会话列表「最近」折叠 ---------- */
+/* 不往 React 管理的 DOM 里插节点：只加属性 + 类，箭头用伪元素画。 */
+
+.xdb--SessionListHeading[data-dsh-collapse] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 4px;
+}
+
+.xdb--SessionListHeading[data-dsh-collapse]:hover {
+  color: var(--text-normal);
+}
+
+.xdb--SessionListHeading[data-dsh-collapse]::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-right: 1px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transform-origin: 50% 50%;
+  transition: transform 120ms ease;
+  opacity: 0.65;
+}
+
+.xdb--SessionListBlock.dsh-collapsed .xdb--SessionListHeading[data-dsh-collapse]::before {
+  transform: rotate(-45deg);
+}
+
+.xdb--SessionListBlock.dsh-collapsed .xdb--SessionListDivider,
+.xdb--SessionListBlock.dsh-collapsed .xdb--SessionListScroll {
+  display: none;
+}
+
+/* ---------- ③ 数据库视图标签动作按钮 ---------- */
+/* 标签条的动作菜单改为 ⋯ 按钮打开的浮层，不再挤占标签宽度。 */
+
+.view-tab-actions-bar {
+  position: relative;
+}
+
+.view-tab-actions-bar > .components--XdbTabItems,
+.view-tab-actions-bar.components--TabLayoutListWrapper {
+  padding-right: 30px;
+}
+
+.view-tab-actions-bar > .components--XdbTabItems {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.view-tab-actions-bar[data-view-tab-actions-empty='true'] > .view-tab-actions-toggle {
+  display: none;
+}
+
+.view-tab-actions-bar > .components--XdbTabActions,
+.view-tab-actions-bar > .components--GlobalTabMenuContainer {
+  position: absolute !important;
+  top: calc(100% + 4px) !important;
+  right: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: min(92vw, 620px) !important;
+  overflow: visible !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  z-index: var(--layer-popover, 60);
+  padding: var(--size-4-1) var(--size-4-2) !important;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background-color: var(--background-primary);
+  box-shadow: var(--shadow-s);
+}
+
+.view-tab-actions-bar[data-view-tab-actions='open'] > .components--XdbTabActions,
+.view-tab-actions-bar[data-view-tab-actions='open'] > .components--GlobalTabMenuContainer {
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.view-tab-actions-bar button.components--XdbTabLayoutNewItemButton {
+  opacity: 1 !important;
+}
+
+.view-tab-actions-toggle {
+  position: absolute !important;
+  top: 50%;
+  right: var(--size-4-1);
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: var(--radius-s);
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--text-faint);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.view-tab-actions-toggle:hover {
+  background-color: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.view-tab-actions-toggle:focus-visible {
+  outline: 2px solid var(--background-modifier-border-focus);
+  outline-offset: 1px;
+}
+
+.view-tab-actions-bar[data-view-tab-actions='open'] > .view-tab-actions-toggle {
+  background-color: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+/* ---- 模块 5：执行动画隐藏 ----------------------------------------------
+ * macOS 透明窗口上，左栏玻璃上方的持续动画会周期性触发整列闪屏
+ * （2026-12-25 实验矩阵：暂停→不闪，降频→变慢，同步→仍闪，≤1个→从不闪）。
+ * 经用户决定：直接隐藏左栏执行转圈，「执行中」文字保留。
+ * body 开关类由插件增删；停用/卸载后动画自然恢复。 */
+body.dsh-spinner-hide .mod-left-split .xdb--Spinner,
+body.dsh-spinner-hide .mod-left-split .xdb--Spinner svg {
+  display: none !important;
+}

@@ -1,0 +1,22 @@
+{
+  "id": "cps-ui-tweaks",
+  "name": "cps-ui-tweaks",
+  "description": "cpsAI / Obsidian 界面微调合集，6 个独立开关的模块。侧栏：会话列表「最近」折叠、侧栏启动比例、隐藏执行转圈动画（防透明窗口闪屏）、工作区文件树固定右侧栏；主区域：标签点击防误拖、数据库视图标签「⋯」按钮化。",
+  "version": "1.4.0",
+  "platforms": [
+    "desktop",
+    "mobile"
+  ],
+  "authors": [
+    {
+      "name": "franvz9",
+      "url": "https://github.com/franvz9"
+    }
+  ],
+  "translations": {
+    "en": {
+      "name": "cps-ui-tweaks",
+      "description": "A bundle of six independently toggleable UI tweaks for cpsAI / Obsidian: session list collapse, sidebar startup ratio, hide running spinner, workspace tree in right sidebar, tab click guard, view tab action buttons."
+    }
+  }
+}

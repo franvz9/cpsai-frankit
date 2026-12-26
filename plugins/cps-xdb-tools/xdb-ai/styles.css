@@ -1,0 +1,175 @@
+/* cps-xdb-tools —— 注入到原生多选菜单的属性批量按钮 + 值编辑弹层 */
+
+.cps-xdb-props {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: 10px;
+}
+
+.cps-xdb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.cps-xdb-chip:hover {
+  background: var(--background-modifier-hover);
+  border-color: var(--interactive-accent);
+}
+
+.cps-xdb-more {
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* 值编辑弹层（锚定在多选菜单下方） */
+.cps-xdb-popover {
+  position: fixed;
+  z-index: 301;
+  min-width: 240px;
+  max-width: min(92vw, 560px);
+  max-height: 60vh;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.22);
+  color: var(--text-normal);
+  font-size: 12px;
+}
+
+.cps-xdb-pop-title {
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.cps-xdb-pop-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.cps-xdb-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.cps-xdb-opt:hover {
+  background: var(--background-modifier-hover);
+}
+
+.cps-xdb-opt-on {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  border-color: var(--interactive-accent);
+}
+
+.cps-xdb-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--text-muted);
+}
+
+.cps-xdb-dot.components--color-light-gray { background: #9aa2af; }
+.cps-xdb-dot.components--color-yellow { background: #d4a72c; }
+.cps-xdb-dot.components--color-green { background: #4caf7d; }
+.cps-xdb-dot.components--color-blue { background: #4c8dff; }
+.cps-xdb-dot.components--color-purple { background: #9d6ade; }
+.cps-xdb-dot.components--color-red { background: #e05d5d; }
+.cps-xdb-dot.components--color-orange { background: #e08c3a; }
+.cps-xdb-dot.components--color-pink { background: #d968ad; }
+
+.cps-xdb-input {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 12px;
+}
+
+.cps-xdb-pop-status {
+  min-height: 16px;
+  font-size: 11px;
+  opacity: 0.85;
+  margin-bottom: 8px;
+}
+
+.cps-xdb-pop-foot {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.cps-xdb-apply {
+  padding: 5px 12px;
+  border-radius: 7px;
+  border: none;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.cps-xdb-apply:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.cps-xdb-cancel {
+  padding: 5px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--background-modifier-border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/* ⋯ 全属性菜单 */
+.cps-xdb-menu {
+  min-width: 220px;
+  max-height: 50vh;
+}
+
+.cps-xdb-menuitem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-normal);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.cps-xdb-menuitem:hover {
+  background: var(--background-modifier-hover);
+}
