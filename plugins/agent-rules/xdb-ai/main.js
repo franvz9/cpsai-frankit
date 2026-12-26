@@ -161,7 +161,7 @@ function normalizeRule(rule, index) {
   const r = rule && typeof rule === 'object' ? rule : {};
   return {
     id: typeof r.id === 'string' && r.id ? r.id : `rule-${index}-${Date.now()}`,
-    title: typeof r.title === 'string' ? r.title : '未命名规则',
+    title: typeof r.title === 'string' && r.title.trim() ? r.title : (uiIsEn() ? 'Untitled rule' : '未命名规则'),
     enabled: r.enabled !== false,
     scope: SCOPES.includes(r.scope) ? r.scope : 'all',
     agents: Array.isArray(r.agents) ? r.agents.filter((x) => typeof x === 'string' && x.trim()) : [],

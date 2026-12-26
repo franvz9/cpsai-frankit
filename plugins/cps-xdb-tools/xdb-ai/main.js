@@ -605,7 +605,13 @@ exports.default = class CpsXdbToolsPlugin extends Plugin {
       }
     };
     const menu = doc.querySelector('.components--DatabaseMultiSelectionMenu');
-    const cancel = menu && [...menu.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') || '').includes('取消') || b.textContent.trim() === '取消');
+    // 原生「取消选择」按钮的文案随应用语言变化，按多语言别名匹配
+    const CANCEL_RE = /^(取消|清除选择|取消选择|cancel|clear|clear selection|deselect( all)?)$/i;
+    const cancel = menu && [...menu.querySelectorAll('button')].find((b) => {
+      const label = (b.getAttribute('aria-label') || '').trim();
+      const text = b.textContent.trim();
+      return CANCEL_RE.test(label) || CANCEL_RE.test(text) || label.includes('取消');
+    });
     if (cancel) {
       try { fire(cancel); } catch { /* ignore */ }
     }
