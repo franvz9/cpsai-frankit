@@ -1,5 +1,160 @@
 const { Plugin } = require('@obsidian-components/ai-api');
 
+/* ================================ UI i18n（中文为源语言；非中文环境显示英文） ================================ */
+/* 生成自 scripts/i18n_dicts.py（scripts/build_i18n.py 注入），勿手改本段 */
+const UI_EXACT = {
+  "XDB 属性路由": "XDB Property Router",
+  "启用": "Enable",
+  "全局默认模式": "Default mode (global)",
+  "未被下方规则命中的 (库, 视图, 字段) 使用此模式。router=按行类型取路由表值域（拿不到类型时退回视图 / 库级）；declared=仅库内 options.items（同样按类型收窄）；native=Components 原生（声明值∪全库值）。": "Used for any (library, view, field) combination the rules below do not match. router = take the router-table domain for the row type (falls back to view / library level when the type is unknown); declared = only the library's own options.items (also narrowed by type); native = Components default (declared ∪ every value in the vault).",
+  "按路由表": "Router table",
+  "仅库内声明值": "Declared values only",
+  "自定义值": "Custom values",
+  "原生（不干预）": "Native (untouched)",
+  "无声明值时回退原生": "Fall back to native when nothing is declared",
+  "按激活视图收窄": "Narrow by active view",
+  "按行类型绑定（读编辑行的 Type）": "Bind to row type (read the edited row's Type)",
+  "拒写越界值": "Reject out-of-domain values",
+  "记录决策日志": "Log decisions",
+  "路由表（router 模式的值域来源）": "Router table (value source for router mode)",
+  "Markdown 笔记，按「## 值域 / 目录映射 / 字段类型 / 并集库 / 例外说明」五个标题定位；下面直接编辑表格，保存会写回笔记（frontmatter 与表格外的文字保留）。也可以在 Obsidian 里直接改那篇笔记。": "A Markdown note located by the literal headings “## 值域 / ## 目录映射 / ## 字段类型 / ## 并集库 / ## 例外说明” (keep them as-is). Edit the tables here and save to write them back to the note (frontmatter and text outside the tables are preserved). You can also edit the note directly in Obsidian.",
+  "属性路由表.md（留空 = 不使用路由表）": "property-router.md (empty = no router table)",
+  "从文件重新加载": "Reload from file",
+  "保存到文件": "Save to file",
+  "刷新状态": "Refresh status",
+  "清空日志": "Clear log",
+  "值域（字段 × 类型 → 允许值，用 / 分隔）": "Value domains (field × type → allowed values, separated by /)",
+  "目录映射（库 filter 里出现该目录 → scope 类型）": "Folder mapping (folder present in a library filter → scope type)",
+  "字段类型（同一属性在所有 xdb 的 type 必须一致）": "Field types (a property must have the same xdb type in every library)",
+  "关联映射（关联字段的值应指向哪种类型的页；- 表示只要求存在）": "Link mapping (which page type a link field should point to; - = any existing page)",
+  "并集库 / 例外说明（每行一条）": "Union libraries / exceptions (one per line)",
+  "并集库：跨类型的库，select 选项只要求 ⊆ 值域并集。例外说明：`键：说明`，仅作记录。": "Union libraries: libraries that span several types; their select options only need to fall within the union of the domains. Exceptions: `key: note`, for reference only.",
+  "库级 / 视图层 / 字段级规则": "Library / view / field rules",
+  "最具体者优先：库精确 > 库通配（* 任意串）；视图精确 > 视图通配 > *；字段精确 > *。custom 模式在「值」列填候选值，用 | 分隔。": "Most specific wins: exact library > wildcard library (* matches anything); exact view > wildcard view > *; exact field > *. For custom mode, put the candidate values in the Values column, separated by |.",
+  "库（vault 相对路径，支持 * ?）": "Library (vault-relative path, * and ? wildcards)",
+  "视图（标签名，* 任意）": "View (tab name, * = any)",
+  "值（仅 custom）": "Values (custom mode only)",
+  "xdb 类型": "xdb type",
+  "area 或 -": "area or -",
+  "Status|paper：已清理": "Status|paper: cleaned up",
+  "已挂载库 @ 激活标签的生效情况": "Effective mode for mounted libraries @ active tab",
+  "按当前规则解析出的模式（字段级规则另算）。行级绑定开启时，实际候选按正在编辑那一行的 Type 取域，此处仅展示库/标签级。": "Mode resolved by the current rules (field-level rules not shown). With row binding on, actual candidates follow the edited row's Type; this only shows the library / tab level.",
+  "最近决策（最近 15 条）": "Recent decisions (last 15)",
+  "每次打开单元格下拉时记录：库 / 字段 / 命中规则 / 返回值数量。": "Logged every time a cell dropdown opens: library / field / matched rule / number of values returned.",
+  "全局默认": "Global default",
+  "+ 添加规则": "+ Add rule",
+  "为已挂载的库 @ 激活标签各生成一条规则": "Add one rule per mounted library @ active tab",
+  "未加载": "Not loaded",
+  "+ 行": "+ row",
+  "删除": "Delete",
+  "模式": "Mode",
+  "字段": "Field",
+  "类型": "Type",
+  "允许值": "Allowed values",
+  "目录": "Folder",
+  "期望类型": "Expected type",
+  "并集库": "Union libraries",
+  "例外说明": "Exceptions",
+  "字段类型": "Field type",
+  "目录映射": "Folder mapping",
+  "关联映射": "Link mapping",
+  "值域": "Value domains",
+  "（有未保存的修改）": "(unsaved changes)",
+  "状态：等待 XDB 视图挂载（打开任意数据库视图后自动生效）": "Status: waiting for an XDB view to mount (takes effect once any database view is open)",
+  "状态：已关闭（原生行为）": "Status: off (native behavior)",
+  "未配置路径": "Path not configured",
+  "读取失败：": "Read failed: ",
+  "写入失败：": "Write failed: ",
+  "没有解析到任何值域行（请检查「## 值域」表格）": "No domain rows parsed (check the “## 值域” table)",
+  "值域表至少要有一行有效记录（字段、类型非空）": "The domain table needs at least one valid row (field and type are required)"
+};
+const UI_REGEX = [
+  [new RegExp("^\u5df2\u52a0\u8f7d (Markdown|JSON)\uff1a(\\d+) \u4e2a\u503c\u57df\u5b57\u6bb5\uff0c(\\d+) \u4e2a\u76ee\u5f55\u6620\u5c04\uff0c(\\d+) \u4e2a\u5b57\u6bb5\u7c7b\u578b\uff0c(\\d+) \u4e2a\u5173\u8054\u6620\u5c04$"), "Loaded $1: $2 domain fields, $3 folder mappings, $4 field types, $5 link mappings"],
+  [new RegExp("^\u72b6\u6001\uff1a\u8fd0\u884c\u4e2d\uff0c\u5df2\u63a5\u7ba1\u539f\u578b (\\d+) \u5904(.*)$"), "Status: running, $1 prototype hooks patched$2"],
+  [new RegExp("^\u89c4\u5219\uff1a(.*)$"), "Rule: $1"],
+  [new RegExp("^cps-xdb-router: (.*)=\"(.*)\" \u4e0d\u5728 (.*) \u7c7b\u578b\u7684\u503c\u57df\u5185\uff08(.*)\uff09$"), "cps-xdb-router: \"$2\" is outside the \"$3\" domain of \"$1\" ($4)"],
+  [new RegExp("^\u300c(.*)\u300d\u4e0d\u63a5\u53d7 \"(.*)\"\uff1a(.*) \u7c7b\u578b\u53ea\u5141\u8bb8 (.*)$"), "\"$1\" rejects \"$2\": only allowed for type $3: $4"],
+  [new RegExp("\u2192 (\\d+) \u9879$"), "\u2192 $1 values"],
+  [new RegExp("^\\s*(\\d+) \u4e2a\u503c\u57df\u5b57\u6bb5\uff0c.*$"), "$1 domain fields"],
+];
+const UI_FRAGMENTS = {
+  "，首个命中库：": ", first matching library: ",
+  "规则：": "Rule: ",
+  "（无标签）": "(no tab)",
+  "(无标签)": "(no tab)",
+  " / 视图 ": " / view ",
+  " 行=": " row="
+};
+
+/** 是否显示英文：全局 __cpsUiLang = 'en' | 'zh' 可强制；否则按界面语言判断（中文系 → 中文） */
+function uiIsEn() {
+  const o = globalThis.__cpsUiLang;
+  if (o === 'en' || o === 'zh') return o === 'en';
+  try {
+    const l = String(globalThis.navigator?.language ?? globalThis.localStorage?.getItem('language') ?? 'zh').toLowerCase();
+    return !l.startsWith('zh');
+  } catch { return false; }
+}
+
+/** 翻译一段界面文字。整串精确匹配 → 片段/长键子串 → 正则；没有中文或已是英文时原样返回。 */
+function trText(s) {
+  if (!uiIsEn() || typeof s !== 'string' || !s || !/[\u4e00-\u9fff]/.test(s)) return s;
+  const k = s.trim();
+  if (Object.prototype.hasOwnProperty.call(UI_EXACT, k)) return s.replace(k, () => UI_EXACT[k]);
+  // ② 片段 / 长键子串（捕获组里的中文也靠它）
+  const sub = (t) => {
+    for (const [zh, en] of Object.entries(UI_FRAGMENTS)) t = t.split(zh).join(en);
+    const keys = Object.keys(UI_EXACT).filter((x) => x.length >= 4 || /[（）：:，,]/.test(x)).sort((a, b) => b.length - a.length);
+    for (const zh of keys) if (t.includes(zh)) t = t.split(zh).join(UI_EXACT[zh]);
+    return t;
+  };
+  // ① 整行锚定的正则优先（避免内部的词被片段先替换坏）
+  for (const [re, rep] of UI_REGEX) if (re.source.startsWith('^') && re.source.endsWith('$') && re.test(k)) { const r = sub(k.replace(re, rep)); return s.replace(k, () => r); }
+  let t = sub(k);
+  // ③ 其余（局部锚定）正则
+  for (const [re, rep] of UI_REGEX) if (!(re.source.startsWith('^') && re.source.endsWith('$')) && re.test(t)) t = t.replace(re, rep);
+  // 已无中文时，全角括号统一为半角（如 “Router table（Global default）” → “Router table (Global default)” ）
+  if (!/[\u4e00-\u9fff]/.test(t)) t = t.replace(/（/g, ' (').replace(/）/g, ')').replace(/ {2,}/g, ' ');
+  return t === k ? s : s.replace(k, () => t);
+}
+
+/** 翻译一棵子树里的文本节点与 placeholder / title / aria-label（不碰 input/textarea 的 value）。 */
+function trTree(root) {
+  if (!uiIsEn() || !root) return;
+  const doc = root.ownerDocument;
+  const attrs = (el) => {
+    for (const a of ['placeholder', 'title', 'aria-label']) {
+      const v = el.getAttribute?.(a);
+      if (v) { const t = trText(v); if (t !== v) el.setAttribute(a, t); }
+    }
+  };
+  if (root.nodeType === 1) attrs(root);
+  const w = doc.createTreeWalker(root, 5);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    if (n.nodeType === 3) { const v = trText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+    else attrs(n);
+  }
+}
+
+/** 立即翻译并持续监听新增/变化的节点，返回取消函数。 */
+function trObserve(root) {
+  if (!uiIsEn() || !root) return () => {};
+  trTree(root);
+  const View = root.ownerDocument.defaultView;
+  const mo = new View.MutationObserver((recs) => {
+    for (const r of recs) {
+      if (r.type === 'characterData') {
+        if (r.target.nodeType === 3) { const v = trText(r.target.nodeValue); if (v !== r.target.nodeValue) r.target.nodeValue = v; }
+      } else for (const n of r.addedNodes) {
+        if (n.nodeType === 1 || n.nodeType === 3) trTree(n);
+      }
+    }
+  });
+  mo.observe(root, { childList: true, subtree: true, characterData: true });
+  return () => mo.disconnect();
+}
+/* ================================ /UI i18n ================================ */
+
 /*
  * cps-xdb-router —— XDB 单元格候选值路由引擎（规则与值域全部可配置，代码不写死任何库/字段/值）
  *
@@ -494,7 +649,7 @@ exports.default = class CpsXdbRouterPlugin extends Plugin {
   notice(msg) {
     try {
       const mod = require('obsidian');
-      if (mod && typeof mod.Notice === 'function') { new mod.Notice(msg, 5000); return; }
+      if (mod && typeof mod.Notice === 'function') { new mod.Notice(trText(msg), 5000); return; }
     } catch { /* ignore */ }
     try { console.warn('[cps-xdb-router] ' + msg); } catch { /* ignore */ }
   }
@@ -935,7 +1090,11 @@ exports.default = class CpsXdbRouterPlugin extends Plugin {
       const r = row();
       r.appendChild(el('button', btnCss, '清空日志')).addEventListener('click', () => { this.decisions = []; rerender(); });
     }
-  }
+  
+    // 界面本地化：渲染后翻译并持续监听变化
+    this.trRelease?.();
+    this.trRelease = trObserve(container);
+}
 };
 
 // 便于在 execute_js 里单测解析/渲染

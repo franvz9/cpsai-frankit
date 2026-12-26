@@ -1,12 +1,14 @@
 # cpsai-frankit
 
+[English](README.en.md)
+
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MIT%20%2B%20No%20Capture%20(MITNC--1.1)-blue.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/Obsidian-1.16.x%20%2B%20Components%203.1.x-7c3aed)
 
 非官方的 **Obsidian Components（cpsAI / xdb）插件合集**，把日常用 Notion 时离不开、而 Components 原生还缺的几块补上：批量编辑属性、下拉候选值路由、单击编辑、界面微调、Agent 规则注入。
 
 > 非官方社区项目，与 Obsidian 及 Obsidian Components 无关联。
-> 全部插件为纯 JavaScript，无需构建，按 Components 官方插件包规范编写。
+> 全部插件为纯 JavaScript，无需构建，按 Components 官方插件包规范编写。界面文字随应用语言显示中文或英文。
 
 ## 插件一览
 
@@ -48,6 +50,7 @@ scripts/pack.sh cps-xdb-tools
 - 每个插件一个目录，只含 `plugin.json` 与 `xdb-ai/`；**不提交 data.json / secrets.json**
 - `plugin.json` 必须有稳定的 `id`、`version`、`authors`，并提供 `zh-CN`（默认）与 `en` 文案
 - 入口 `xdb-ai/main.js` 为 CommonJS，`require('@obsidian-components/ai-api')` 由加载器提供，不要打包进来
+- 界面文字：中文为源语言，英文在 `scripts/i18n_dicts.py`；改完运行 `scripts/build_i18n.py`
 - 样式类名以插件或模块前缀作用域化；卸载时必须移除全部 document 级监听、观察器、定时器
 
 ## 反馈

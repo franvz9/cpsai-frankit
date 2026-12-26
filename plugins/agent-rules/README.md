@@ -1,5 +1,7 @@
 # agent-rules — Agent 全局规则注入
 
+[English](README.en.md)
+
 给 cpsAI 里的**所有 Agent**（包括内置的 Default / Creator）注入可配置的系统级规则。适合放「操作规约」「输出偏好」「安全约束」这类希望每次会话都生效的内容。
 
 ## 为什么需要它

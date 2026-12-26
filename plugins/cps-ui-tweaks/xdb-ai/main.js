@@ -1,5 +1,125 @@
 const { Plugin } = require('@obsidian-components/ai-api');
 
+/* ================================ UI i18n（中文为源语言；非中文环境显示英文） ================================ */
+/* 生成自 scripts/i18n_dicts.py（scripts/build_i18n.py 注入），勿手改本段 */
+const UI_EXACT = {
+  "cpsAI 界面微调合集 —— 各功能独立开关与自定义参数": "cpsAI UI tweaks — each feature has its own toggle and parameters",
+  "侧栏": "Sidebar",
+  "主区域": "Main area",
+  "会话列表折叠": "Collapse session list",
+  "在会话列表的「最近」标题上点一下即可收起/展开，状态会记住。": "Click the \"Recent\" heading in the session list to collapse or expand it; the state is remembered.",
+  "启用折叠按钮": "Enable collapse button",
+  "当前：已收起": "Now: collapsed",
+  "当前：展开": "Now: expanded",
+  "收起": "Collapse",
+  "展开": "Expand",
+  "（已停用）": "(disabled)",
+  "侧栏启动比例": "Sidebar startup ratio",
+  "启动时按窗口宽度比例恢复侧栏（替代固定像素，适配不同尺寸窗口）。之后拖动侧栏仍自由，只在重新打开时套用比例。比例值可自定义。": "Restore sidebar widths as a share of the window on startup (instead of fixed pixels, so it adapts to any window size). Dragging stays free afterwards; the ratio only applies when reopened. Ratios are customizable.",
+  "启动时按比例恢复侧栏宽度": "Restore sidebar widths by ratio on startup",
+  "左栏宽度占窗口": "Left sidebar width",
+  "右栏宽度占窗口": "Right sidebar width",
+  "最大宽度占窗口": "Max width",
+  "最小宽度": "Min width",
+  "立即按当前设置应用": "Apply current settings now",
+  "执行动画隐藏（防侧栏闪烁）": "Hide running spinner (prevents sidebar flicker)",
+  "隐藏左栏执行转圈动画（防闪烁）": "Hide the running spinner in the left sidebar (prevents flicker)",
+  "macOS 透明窗口上，左栏玻璃上方的执行转圈动画会周期性触发整列闪屏（实验：暂停→不闪，降频→变慢，同步→仍闪）。这里直接隐藏转圈动画，「执行中」文字保留，系统模糊不受影响。": "On macOS translucent windows (vibrancy), the running spinner animating over the glass periodically makes the whole sidebar flicker (tested: pause → no flicker; slower → slower flicker; in sync → still flickers). This hides the spinner outright; the \"Running\" label stays and the system blur is untouched.",
+  "工作区文件树右侧栏": "Workspace file tree in right sidebar",
+  "默认不会自动打开。只有从菜单「浏览文件」打开时，才会直接落到右侧栏，不经过主区域跳转。": "Nothing opens automatically by default. Only when opened from the \"Browse files\" menu does the tree land in the right sidebar instead of detouring through the main area.",
+  "启动时自动打开到右侧栏（默认关闭）": "Open in the right sidebar on startup (off by default)",
+  "从菜单「浏览文件」打开时放到右侧栏": "Open in the right sidebar when invoked from \"Browse files\"",
+  "现在打开到右侧栏": "Open in right sidebar now",
+  "打开中…": "Opening…",
+  "已创建并打开": "Created and opened",
+  "右侧栏已存在": "Right sidebar already exists",
+  "obsidianPanelManager 不可用": "obsidianPanelManager unavailable",
+  "workspace 不可用": "workspace unavailable",
+  "标签点击防误拖": "Tab click guard",
+  "启用（点击标签防误拖）": "Enable (tab click guard)",
+  "拖拽判定阈值（px，默认 10；Obsidian 原生约 5）": "Drag threshold in px (default 10; Obsidian native is about 5)",
+  "点击标签时轻微移动鼠标不再被当成拖拽（切换失败）；拖拽重排完整保留。按住 Alt 仍可拖拽。": "A slight mouse movement while clicking a tab is no longer treated as a drag (which broke tab switching); drag-to-reorder is fully preserved. Alt-drag still works.",
+  "视图标签动作按钮": "View tab action buttons",
+  "启用视图标签动作按钮": "Enable view tab action buttons",
+  "视图操作": "View actions",
+  "数据库视图标签条的「⋯」菜单改为按钮打开（浮层），不再挤占标签宽度；滚轮可横向滚动标签条。": "The \"⋯\" menu on the database view tab strip becomes a button-opened popover, so it no longer eats tab width; the mouse wheel scrolls the strip horizontally."
+};
+const UI_REGEX = [
+  [new RegExp("^\u5931\u8d25\uff1a(.*)$"), "Failed: $1"],
+];
+const UI_FRAGMENTS = {
+  "失败：": "Failed: "
+};
+
+/** 是否显示英文：全局 __cpsUiLang = 'en' | 'zh' 可强制；否则按界面语言判断（中文系 → 中文） */
+function uiIsEn() {
+  const o = globalThis.__cpsUiLang;
+  if (o === 'en' || o === 'zh') return o === 'en';
+  try {
+    const l = String(globalThis.navigator?.language ?? globalThis.localStorage?.getItem('language') ?? 'zh').toLowerCase();
+    return !l.startsWith('zh');
+  } catch { return false; }
+}
+
+/** 翻译一段界面文字。整串精确匹配 → 片段/长键子串 → 正则；没有中文或已是英文时原样返回。 */
+function trText(s) {
+  if (!uiIsEn() || typeof s !== 'string' || !s || !/[\u4e00-\u9fff]/.test(s)) return s;
+  const k = s.trim();
+  if (Object.prototype.hasOwnProperty.call(UI_EXACT, k)) return s.replace(k, () => UI_EXACT[k]);
+  // ② 片段 / 长键子串（捕获组里的中文也靠它）
+  const sub = (t) => {
+    for (const [zh, en] of Object.entries(UI_FRAGMENTS)) t = t.split(zh).join(en);
+    const keys = Object.keys(UI_EXACT).filter((x) => x.length >= 4 || /[（）：:，,]/.test(x)).sort((a, b) => b.length - a.length);
+    for (const zh of keys) if (t.includes(zh)) t = t.split(zh).join(UI_EXACT[zh]);
+    return t;
+  };
+  // ① 整行锚定的正则优先（避免内部的词被片段先替换坏）
+  for (const [re, rep] of UI_REGEX) if (re.source.startsWith('^') && re.source.endsWith('$') && re.test(k)) { const r = sub(k.replace(re, rep)); return s.replace(k, () => r); }
+  let t = sub(k);
+  // ③ 其余（局部锚定）正则
+  for (const [re, rep] of UI_REGEX) if (!(re.source.startsWith('^') && re.source.endsWith('$')) && re.test(t)) t = t.replace(re, rep);
+  // 已无中文时，全角括号统一为半角（如 “Router table（Global default）” → “Router table (Global default)” ）
+  if (!/[\u4e00-\u9fff]/.test(t)) t = t.replace(/（/g, ' (').replace(/）/g, ')').replace(/ {2,}/g, ' ');
+  return t === k ? s : s.replace(k, () => t);
+}
+
+/** 翻译一棵子树里的文本节点与 placeholder / title / aria-label（不碰 input/textarea 的 value）。 */
+function trTree(root) {
+  if (!uiIsEn() || !root) return;
+  const doc = root.ownerDocument;
+  const attrs = (el) => {
+    for (const a of ['placeholder', 'title', 'aria-label']) {
+      const v = el.getAttribute?.(a);
+      if (v) { const t = trText(v); if (t !== v) el.setAttribute(a, t); }
+    }
+  };
+  if (root.nodeType === 1) attrs(root);
+  const w = doc.createTreeWalker(root, 5);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    if (n.nodeType === 3) { const v = trText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+    else attrs(n);
+  }
+}
+
+/** 立即翻译并持续监听新增/变化的节点，返回取消函数。 */
+function trObserve(root) {
+  if (!uiIsEn() || !root) return () => {};
+  trTree(root);
+  const View = root.ownerDocument.defaultView;
+  const mo = new View.MutationObserver((recs) => {
+    for (const r of recs) {
+      if (r.type === 'characterData') {
+        if (r.target.nodeType === 3) { const v = trText(r.target.nodeValue); if (v !== r.target.nodeValue) r.target.nodeValue = v; }
+      } else for (const n of r.addedNodes) {
+        if (n.nodeType === 1 || n.nodeType === 3) trTree(n);
+      }
+    }
+  });
+  mo.observe(root, { childList: true, subtree: true, characterData: true });
+  return () => mo.disconnect();
+}
+/* ================================ /UI i18n ================================ */
+
 /*
  * cps-ui-tweaks —— cpsAI 界面微调合集（B 组三插件合并）
  *
@@ -1341,7 +1461,11 @@ exports.default = class CpsUiTweaksPlugin extends Plugin {
 
       container.appendChild(section);
     }
-  }
+  
+    // 界面本地化：渲染后翻译并持续监听变化
+    this.trRelease?.();
+    this.trRelease = trObserve(container);
+}
 
   onDisposing() {
     this.disconnectObserver();

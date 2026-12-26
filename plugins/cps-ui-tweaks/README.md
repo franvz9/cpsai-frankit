@@ -1,5 +1,7 @@
 # cps-ui-tweaks — cpsAI 界面微调合集
 
+[English](README.en.md)
+
 六个互相独立、各自带开关的界面微调，设置页按「侧栏 / 主区域」分组。
 
 ## 侧栏

@@ -1,5 +1,7 @@
 # cps-xdb-router — XDB 属性路由
 
+[English](README.en.md)
+
 按规则决定 **XDB 单元格下拉里能选到哪些值**，并可选地**拒绝值域外的写入**。
 
 ## 为什么需要它

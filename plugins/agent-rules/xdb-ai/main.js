@@ -1,5 +1,106 @@
 const { Plugin } = require('@obsidian-components/ai-api');
 
+/* ================================ UI i18n（中文为源语言；非中文环境显示英文） ================================ */
+/* 生成自 scripts/i18n_dicts.py（scripts/build_i18n.py 注入），勿手改本段 */
+const UI_EXACT = {
+  "Agent 全局规则": "Agent global rules",
+  "启用规则注入（总开关）": "Enable rule injection (master switch)",
+  "在移动端一律不注入（全局）": "Never inject on mobile (global)",
+  "全局排除的 Agent（勾选的 Agent 一条规则都不注入）": "Globally excluded Agents (checked Agents receive no rules at all)",
+  "每一条都能单独选平台和 Agent：例如只给桌面、只给移动端、或只给某个 Agent。": "Each rule can target its own platforms and Agents: desktop only, mobile only, or one specific Agent.",
+  "规则（每条会追加到系统提示）": "Rules (each one is appended to the system prompt)",
+  "+ 新增规则": "+ New rule",
+  "新规则": "New rule",
+  "未命名规则": "Untitled rule",
+  "示例规则（可删除）": "Example rule (deletable)",
+  "删除": "Delete",
+  "启用此规则": "Enable this rule",
+  "规则标题": "Rule title",
+  "## 规则标题\\n\\n- 规则内容": "## Rule title\\n\\n- Rule content",
+  "Markdown 规则内容": "Rule content (Markdown)",
+  "注入范围": "Scope",
+  "全部平台": "All platforms",
+  "仅桌面": "Desktop only",
+  "仅移动端": "Mobile only",
+  "只给这些 Agent（不勾 = 所有 Agent）": "Only for these Agents (none checked = all Agents)",
+  "留空 = 所有 Agent 都注入": "Leave empty = inject for all Agents",
+  "没有可选的 Agent": "No Agents available",
+  "[agent-rules] 保存失败": "[agent-rules] Failed to save"
+};
+const UI_REGEX = [
+  [new RegExp("^(.*?)\uff08\u4e0d\u5b58\u5728\uff09$"), "$1 (missing)"],
+];
+const UI_FRAGMENTS = {};
+
+/** 是否显示英文：全局 __cpsUiLang = 'en' | 'zh' 可强制；否则按界面语言判断（中文系 → 中文） */
+function uiIsEn() {
+  const o = globalThis.__cpsUiLang;
+  if (o === 'en' || o === 'zh') return o === 'en';
+  try {
+    const l = String(globalThis.navigator?.language ?? globalThis.localStorage?.getItem('language') ?? 'zh').toLowerCase();
+    return !l.startsWith('zh');
+  } catch { return false; }
+}
+
+/** 翻译一段界面文字。整串精确匹配 → 片段/长键子串 → 正则；没有中文或已是英文时原样返回。 */
+function trText(s) {
+  if (!uiIsEn() || typeof s !== 'string' || !s || !/[\u4e00-\u9fff]/.test(s)) return s;
+  const k = s.trim();
+  if (Object.prototype.hasOwnProperty.call(UI_EXACT, k)) return s.replace(k, () => UI_EXACT[k]);
+  // ② 片段 / 长键子串（捕获组里的中文也靠它）
+  const sub = (t) => {
+    for (const [zh, en] of Object.entries(UI_FRAGMENTS)) t = t.split(zh).join(en);
+    const keys = Object.keys(UI_EXACT).filter((x) => x.length >= 4 || /[（）：:，,]/.test(x)).sort((a, b) => b.length - a.length);
+    for (const zh of keys) if (t.includes(zh)) t = t.split(zh).join(UI_EXACT[zh]);
+    return t;
+  };
+  // ① 整行锚定的正则优先（避免内部的词被片段先替换坏）
+  for (const [re, rep] of UI_REGEX) if (re.source.startsWith('^') && re.source.endsWith('$') && re.test(k)) { const r = sub(k.replace(re, rep)); return s.replace(k, () => r); }
+  let t = sub(k);
+  // ③ 其余（局部锚定）正则
+  for (const [re, rep] of UI_REGEX) if (!(re.source.startsWith('^') && re.source.endsWith('$')) && re.test(t)) t = t.replace(re, rep);
+  // 已无中文时，全角括号统一为半角（如 “Router table（Global default）” → “Router table (Global default)” ）
+  if (!/[\u4e00-\u9fff]/.test(t)) t = t.replace(/（/g, ' (').replace(/）/g, ')').replace(/ {2,}/g, ' ');
+  return t === k ? s : s.replace(k, () => t);
+}
+
+/** 翻译一棵子树里的文本节点与 placeholder / title / aria-label（不碰 input/textarea 的 value）。 */
+function trTree(root) {
+  if (!uiIsEn() || !root) return;
+  const doc = root.ownerDocument;
+  const attrs = (el) => {
+    for (const a of ['placeholder', 'title', 'aria-label']) {
+      const v = el.getAttribute?.(a);
+      if (v) { const t = trText(v); if (t !== v) el.setAttribute(a, t); }
+    }
+  };
+  if (root.nodeType === 1) attrs(root);
+  const w = doc.createTreeWalker(root, 5);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    if (n.nodeType === 3) { const v = trText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+    else attrs(n);
+  }
+}
+
+/** 立即翻译并持续监听新增/变化的节点，返回取消函数。 */
+function trObserve(root) {
+  if (!uiIsEn() || !root) return () => {};
+  trTree(root);
+  const View = root.ownerDocument.defaultView;
+  const mo = new View.MutationObserver((recs) => {
+    for (const r of recs) {
+      if (r.type === 'characterData') {
+        if (r.target.nodeType === 3) { const v = trText(r.target.nodeValue); if (v !== r.target.nodeValue) r.target.nodeValue = v; }
+      } else for (const n of r.addedNodes) {
+        if (n.nodeType === 1 || n.nodeType === 3) trTree(n);
+      }
+    }
+  });
+  mo.observe(root, { childList: true, subtree: true, characterData: true });
+  return () => mo.disconnect();
+}
+/* ================================ /UI i18n ================================ */
+
 /*
  * agent-rules —— 可配置的 Agent 全局规则注入
  *
@@ -33,14 +134,14 @@ const DEFAULTS = Object.freeze({
   rules: [
     {
       id: 'example-rule',
-      title: '示例规则（可删除）',
+      title: uiIsEn() ? 'Example rule (deletable)' : '示例规则（可删除）',
       enabled: true,
       scope: 'all',
       agents: [],
-      text: `## 示例规则
+      text: uiIsEn()
+        ? `## Example rule\n\nWrite here what Agents should follow in every conversation. Each rule is a piece of text appended to the system message.\nA rule can be enabled per platform (all / desktop only / mobile only) and per Agent.`
+        : `## 示例规则\n\n在这里写希望 Agent 在每次会话都遵守的规则。每条规则 = 系统消息里追加的一段文字。\n可按平台（全部 / 仅桌面 / 仅移动端）和目标 Agent 单独启用。`,
 
-在这里写希望 Agent 在每次会话都遵守的规则。每条规则 = 系统消息里追加的一段文字。
-可按平台（全部 / 仅桌面 / 仅移动端）和目标 Agent 单独启用。`,
     },
   ],
 });
@@ -402,7 +503,11 @@ exports.default = class AgentRulesPlugin extends Plugin {
     wrap.appendChild(add);
 
     container.appendChild(wrap);
-  }
+  
+    // 界面本地化：渲染后翻译并持续监听变化
+    this.trRelease?.();
+    this.trRelease = trObserve(container);
+}
 
   buildToggle(doc, label, checked, onChange) {
     const row = doc.createElement('label');

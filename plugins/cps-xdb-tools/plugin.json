@@ -2,7 +2,7 @@
   "id": "cps-xdb-tools",
   "name": "XDB 视图工具",
   "description": "XDB 数据库视图增强：① 单击可写单元格直接进入编辑 ② Notion 式批量编辑——勾选多行后，在原生多选菜单里按属性一键批量设置（select / multi-select / boolean / text）③ 多选操作条吸附在视图可见区顶部、随滚动跟随 ④ 点击非复选框区域即退出选择。",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "platforms": [
     "desktop",
     "mobile"

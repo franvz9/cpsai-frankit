@@ -1,5 +1,7 @@
 # cps-xdb-tools — XDB 视图工具
 
+[English](README.en.md)
+
 XDB 数据库视图的交互增强，补齐 Components 表格相对 Notion 缺的三件事：**单击就能编辑、勾选多行后批量改属性、操作条不随页面滚走**。
 
 ## 功能
@@ -38,7 +40,7 @@ Components 原生的多选操作条在**笔记内嵌**的表格里会随页面�
 
 ## 安装
 
-解压到 Components 插件目录得到 `cps-xdb-tools/`，在 cpsAI 设置里启用。无任何设置项，装上即生效。
+解压到 Components 插件目录得到 `cps-xdb-tools/`，在 cpsAI 设置里启用。设置里只有总开关和两个行为开关，默认全开。
 
 ## 已知限制
 

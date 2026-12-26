@@ -1,5 +1,107 @@
 const { Plugin } = require('@obsidian-components/ai-api');
 
+/* ================================ UI i18n（中文为源语言；非中文环境显示英文） ================================ */
+/* 生成自 scripts/i18n_dicts.py（scripts/build_i18n.py 注入），勿手改本段 */
+const UI_EXACT = {
+  "XDB 视图工具": "XDB View Tools",
+  "启用总开关": "Enable (master switch)",
+  "对所有 XDB 数据库表格视图生效（页面版 + 笔记内嵌）。在多选菜单中注入属性批量设置；关闭后恢复原生菜单。": "Applies to all XDB table views (standalone pages and note embeds). Adds batch property actions to the multi-select menu; turn off to restore the native menu.",
+  "单击可写单元格直接编辑": "Click to edit writable cells",
+  "替代不可靠的双击。标题列（单击=打开笔记）与只读列（公式/按钮/文件字段）不受影响；按住修饰键单击可跳过。": "Replaces the unreliable double-click. The title column (click = open note) and read-only columns (formula / button / file fields) are unaffected; hold a modifier key to skip.",
+  "编辑器未弹出时自动重试一次": "Retry once if the editor does not open",
+  "对抗全局编辑状态机的偶发阻塞。": "Works around occasional blocking by the global editing state machine.",
+  "全部可编辑属性（含未显示）": "All editable properties (including hidden ones)",
+  "全部可编辑属性": "All editable properties",
+  "清除值": "Clear value",
+  "取消": "Cancel",
+  "请先选择值": "Pick a value first",
+  "将清空该字段": "This will clear the field",
+  "输入新值（留空 = 清除）": "New value (leave empty = clear)",
+  "设为 ✓": "Set to ✓",
+  "设为 ✗": "Set to ✗",
+  "应用": "Apply"
+};
+const UI_REGEX = [
+  [new RegExp("^\u5c06\u8bbe\u4e3a: (.*)$"), "Will set to: $1"],
+  [new RegExp("^(.*?) \u2192 (\\d+) \u884c$"), "$1 \u2192 $2 rows"],
+  [new RegExp("^\u5199\u5165\u4e2d\u2026 (\\d+)/(\\d+)$"), "Writing\u2026 $1/$2"],
+  [new RegExp("^\u2713 \u5df2\u5199\u5165 (\\d+) \u884c$"), "\u2713 Written to $1 rows"],
+  [new RegExp("^\u2713 (\\d+) \u884c\uff0c\u2717 (\\d+) \u884c\uff1a(.*)$"), "\u2713 $1 ok, \u2717 $2 failed: $3"],
+  [new RegExp("^(.*?) \u5df2\u6279\u91cf\u66f4\u65b0 (\\d+) \u884c$"), "$1: $2 rows updated"],
+  [new RegExp("^\u5e94\u7528\u5230 (\\d+) \u884c$"), "Apply to $1 rows"],
+  [new RegExp("^\u6279\u91cf\u8bbe\u7f6e (.*)$"), "Batch set $1"],
+];
+const UI_FRAGMENTS = {};
+
+/** 是否显示英文：全局 __cpsUiLang = 'en' | 'zh' 可强制；否则按界面语言判断（中文系 → 中文） */
+function uiIsEn() {
+  const o = globalThis.__cpsUiLang;
+  if (o === 'en' || o === 'zh') return o === 'en';
+  try {
+    const l = String(globalThis.navigator?.language ?? globalThis.localStorage?.getItem('language') ?? 'zh').toLowerCase();
+    return !l.startsWith('zh');
+  } catch { return false; }
+}
+
+/** 翻译一段界面文字。整串精确匹配 → 片段/长键子串 → 正则；没有中文或已是英文时原样返回。 */
+function trText(s) {
+  if (!uiIsEn() || typeof s !== 'string' || !s || !/[\u4e00-\u9fff]/.test(s)) return s;
+  const k = s.trim();
+  if (Object.prototype.hasOwnProperty.call(UI_EXACT, k)) return s.replace(k, () => UI_EXACT[k]);
+  // ② 片段 / 长键子串（捕获组里的中文也靠它）
+  const sub = (t) => {
+    for (const [zh, en] of Object.entries(UI_FRAGMENTS)) t = t.split(zh).join(en);
+    const keys = Object.keys(UI_EXACT).filter((x) => x.length >= 4 || /[（）：:，,]/.test(x)).sort((a, b) => b.length - a.length);
+    for (const zh of keys) if (t.includes(zh)) t = t.split(zh).join(UI_EXACT[zh]);
+    return t;
+  };
+  // ① 整行锚定的正则优先（避免内部的词被片段先替换坏）
+  for (const [re, rep] of UI_REGEX) if (re.source.startsWith('^') && re.source.endsWith('$') && re.test(k)) { const r = sub(k.replace(re, rep)); return s.replace(k, () => r); }
+  let t = sub(k);
+  // ③ 其余（局部锚定）正则
+  for (const [re, rep] of UI_REGEX) if (!(re.source.startsWith('^') && re.source.endsWith('$')) && re.test(t)) t = t.replace(re, rep);
+  // 已无中文时，全角括号统一为半角（如 “Router table（Global default）” → “Router table (Global default)” ）
+  if (!/[\u4e00-\u9fff]/.test(t)) t = t.replace(/（/g, ' (').replace(/）/g, ')').replace(/ {2,}/g, ' ');
+  return t === k ? s : s.replace(k, () => t);
+}
+
+/** 翻译一棵子树里的文本节点与 placeholder / title / aria-label（不碰 input/textarea 的 value）。 */
+function trTree(root) {
+  if (!uiIsEn() || !root) return;
+  const doc = root.ownerDocument;
+  const attrs = (el) => {
+    for (const a of ['placeholder', 'title', 'aria-label']) {
+      const v = el.getAttribute?.(a);
+      if (v) { const t = trText(v); if (t !== v) el.setAttribute(a, t); }
+    }
+  };
+  if (root.nodeType === 1) attrs(root);
+  const w = doc.createTreeWalker(root, 5);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    if (n.nodeType === 3) { const v = trText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+    else attrs(n);
+  }
+}
+
+/** 立即翻译并持续监听新增/变化的节点，返回取消函数。 */
+function trObserve(root) {
+  if (!uiIsEn() || !root) return () => {};
+  trTree(root);
+  const View = root.ownerDocument.defaultView;
+  const mo = new View.MutationObserver((recs) => {
+    for (const r of recs) {
+      if (r.type === 'characterData') {
+        if (r.target.nodeType === 3) { const v = trText(r.target.nodeValue); if (v !== r.target.nodeValue) r.target.nodeValue = v; }
+      } else for (const n of r.addedNodes) {
+        if (n.nodeType === 1 || n.nodeType === 3) trTree(n);
+      }
+    }
+  });
+  mo.observe(root, { childList: true, subtree: true, characterData: true });
+  return () => mo.disconnect();
+}
+/* ================================ /UI i18n ================================ */
+
 /*
  * cps-xdb-tools —— XDB 数据库视图增强（Notion 式批量属性编辑）
  *
@@ -423,7 +525,7 @@ exports.default = class CpsXdbToolsPlugin extends Plugin {
         b.type = 'button';
         b.className = `cps-xdb-chip ${cls || ''}`.trim();
         b.textContent = label;
-        if (title) b.title = title;
+        if (title) b.title = trText(title);
         // 交互监听统一提升到 document 捕获阶段（见 wire 里的 onPointerDownCapture）：
         // 原生菜单的外点关闭发生在菜单打开时注册的监听器里，插件加载时注册的
         // document 捕获监听先于它执行 → 在菜单被卸载前完成拦截与弹层打开。
@@ -510,6 +612,24 @@ exports.default = class CpsXdbToolsPlugin extends Plugin {
   }
 
   closePopover() {
+    this.popTr?.();
+    this.popTr = undefined;
+    this.popTr?.();
+    this.popTr = undefined;
+    this.popTr?.();
+    this.popTr = undefined;
+    this.popTr?.();
+    this.popTr = undefined;
+    this.popTr?.();
+    this.popTr = undefined;
+    this.popTr?.();
+    this.popTr = undefined;
+    this.popTr?.();
+    this.popTr = undefined;
+    this.popTr?.();
+    this.popTr = undefined;
+    this.popTr?.();
+    this.popTr = undefined;
     this.popover?.remove();
     this.popover = undefined;
   }
@@ -649,7 +769,7 @@ exports.default = class CpsXdbToolsPlugin extends Plugin {
       } catch { /* 保存重试由应用处理 */ }
       if (failures.length === 0) {
         status.textContent = `✓ 已写入 ${done} 行`;
-        try { new (doc.defaultView.Notice)(`${field.name} 已批量更新 ${done} 行`); } catch { /* ignore */ }
+        try { new (doc.defaultView.Notice)(trText(`${field.name} 已批量更新 ${done} 行`)); } catch { /* ignore */ }
         setTimeout(() => this.closePopover(), 900);
       } else {
         status.textContent = `✓ ${done} 行，✗ ${failures.length} 行：${failures.slice(0, 2).join('；')}`;
@@ -670,6 +790,24 @@ exports.default = class CpsXdbToolsPlugin extends Plugin {
     pop.append(body, status, foot);
     doc.body.appendChild(pop);
     this.popover = pop;
+    this.popTr?.();
+    this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
   }
 
   openAllFieldsMenu(anchorEl, db, allFields, rowIds) {
@@ -700,6 +838,24 @@ exports.default = class CpsXdbToolsPlugin extends Plugin {
     }
     doc.body.appendChild(pop);
     this.popover = pop;
+    this.popTr?.();
+    this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
   }
 
   /* ---------- 设置页 ---------- */
@@ -759,5 +915,9 @@ exports.default = class CpsXdbToolsPlugin extends Plugin {
     mkToggle('enabled', '启用总开关', '对所有 XDB 数据库表格视图生效（页面版 + 笔记内嵌）。在多选菜单中注入属性批量设置；关闭后恢复原生菜单。');
     mkToggle('clickEdit', '单击可写单元格直接编辑', '替代不可靠的双击。标题列（单击=打开笔记）与只读列（公式/按钮/文件字段）不受影响；按住修饰键单击可跳过。');
     mkToggle('dblclickRetry', '编辑器未弹出时自动重试一次', '对抗全局编辑状态机的偶发阻塞。');
-  }
+  
+    // 界面本地化：渲染后翻译并持续监听变化
+    this.trRelease?.();
+    this.trRelease = trObserve(container);
+}
 };
