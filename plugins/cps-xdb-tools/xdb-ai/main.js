@@ -376,7 +376,10 @@ exports.default = class CpsXdbToolsPlugin extends Plugin {
     const t = ev.target;
     // ① 退出复选状态：有勾选时，点击「复选框/多选菜单/弹层」之外的区域 → 清空选择
     //    （点击复选框 = 连续勾选，不退出）
-    const inSelUI = t?.closest?.('.components--DatabaseTableViewSelectionCell, .components--DatabaseMultiSelectionMenu, .cps-xdb-popover');
+    // 以下区域内的点击不算“点别处”：复选框、多选菜单、我们的弹层，以及任何浮层/对话框——
+    // 原生「删除」会先弹确认框（Portal 到 body，不在菜单内），在确认按钮上按下时若清空选择，
+    // 确认框会随菜单一起被关掉，随后的 click 就无物可删。
+    const inSelUI = t?.closest?.(this.KEEP_SELECTION_SELECTOR);
     if (!inSelUI && t?.ownerDocument?.querySelector('.components--DatabaseTableViewSelectionCell input[type=checkbox]:checked')) {
       this.clearSelection();
       this.closePopover();
@@ -593,6 +596,25 @@ exports.default = class CpsXdbToolsPlugin extends Plugin {
   }
 
   /* ---------- 属性编辑弹层 ---------- */
+
+  /** 点击这些区域不退出选择（复选框 / 菜单 / 本插件弹层 / 任何浮层与对话框） */
+  KEEP_SELECTION_SELECTOR = [
+    '.components--DatabaseTableViewSelectionCell',
+    '.components--DatabaseMultiSelectionMenu',
+    '.components--DatabaseMultiSelectionDialog',
+    '.components--DialogOverlay',
+    '.components--Dialog',
+    '.cps-xdb-popover',
+    '.modal-container',
+    '[role="dialog"]',
+    '[role="menu"]',
+    '[role="listbox"]',
+    '[data-radix-popper-content-wrapper]',
+    '[class*="Popover"]',
+    '[class*="popper"]',
+    '.menu',
+    '.xdb--SelectContent',
+  ].join(', '); // 类字段：赋值符号是 =，结尾分号不能省（类体内不自动补分号）
 
   /** 清空当前视图的多选状态（优先原生取消按钮，回退逐个反选） */
   clearSelection() {
