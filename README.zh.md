@@ -14,10 +14,10 @@
 
 | 插件 | 一句话 | 详情 |
 | --- | --- | --- |
-| **cps-xdb-tools** | XDB 视图增强：单击编辑 · Notion 式批量改属性 · 操作条吸附跟随 | [README](plugins/cps-xdb-tools/README.md) |
-| **cps-xdb-router** | 按「字段 × 类型」决定单元格下拉候选值，可拦截越界写入 | [README](plugins/cps-xdb-router/README.md) |
-| **cps-ui-tweaks** | 6 个独立开关的界面微调（侧栏 / 主区域两组） | [README](plugins/cps-ui-tweaks/README.md) |
-| **agent-rules** | 给所有 Agent 注入可配置的系统级规则（按平台 / Agent 生效） | [README](plugins/agent-rules/README.md) |
+| **cps-xdb-tools** | XDB 视图增强：单击编辑 · Notion 式批量改属性 · 操作条吸附跟随 | [README](plugins/cps-xdb-tools/README.zh.md) |
+| **cps-xdb-router** | 按「字段 × 类型」决定单元格下拉候选值，可拦截越界写入 | [README](plugins/cps-xdb-router/README.zh.md) |
+| **cps-ui-tweaks** | 6 个独立开关的界面微调（侧栏 / 主区域两组） | [README](plugins/cps-ui-tweaks/README.zh.md) |
+| **agent-rules** | 给所有 Agent 注入可配置的系统级规则（按平台 / Agent 生效） | [README](plugins/agent-rules/README.zh.md) |
 
 ## 安装
 
