@@ -1,43 +1,44 @@
-# cps-ui-tweaks — cpsAI 界面微调合集
+# cps-ui-tweaks — cpsAI UI tweaks
 
-[English](README.en.md)
+[中文说明](README.zh.md)
 
-六个互相独立、各自带开关的界面微调，设置页按「侧栏 / 主区域」分组。
+Six independent interface tweaks, each with its own toggle. The settings page is grouped into **Sidebar** and **Main area**.
 
-## 侧栏
+## Sidebar
 
-### 会话列表折叠
-在会话列表的「最近」标题上点一下即可收起 / 展开，状态会记住。
-设置：启用开关 · 分组标题文字（默认「最近」）· 默认收起或展开
+### Collapse session list
+Click the "Recent" heading in the session list to collapse or expand it; the state is remembered.
+Settings: enable toggle · heading text (default "Recent") · collapsed or expanded by default
 
-### 侧栏启动比例
-每次打开时按比例恢复左 / 右侧栏宽度（Obsidian 原生只在窗口变化时改一次）。走 Obsidian 自己的 `split.setSize` 通道，会话中拖拽调整仍然自由，不会被锁死。
-设置：启用 · 左栏 % · 右栏 % · 最小像素 · 最大 % · 「立即应用」按钮
+### Sidebar startup ratio
+Restores left / right sidebar widths as a percentage of the window each time Obsidian opens (native Obsidian only sets them once per window change). It goes through Obsidian's own `split.setSize`, so dragging during a session stays free and is never locked in.
+Settings: enable · left % · right % · minimum px · maximum % · an "Apply now" button
 
-### 隐藏执行转圈动画（防侧栏闪烁）
-macOS 原生透明窗口（vibrancy）上，玻璃上方的持续动画会周期性触发整列闪屏；两个会话同时执行时必现。本模块直接隐藏左栏的执行 spinner，「执行中」文字保留。非透明窗口下无意义，可关闭。
+### Hide running spinner (prevents sidebar flicker)
+On a macOS translucent window (vibrancy), a continuously animating spinner over the glass periodically makes the whole sidebar flicker; it always shows up once two sessions run at once. This module hides the spinner in the left sidebar outright; the "Running" label stays. Irrelevant on opaque windows, so feel free to turn it off.
 
-### 工作区文件树固定右侧栏
-把工作区文件树固定到右侧栏，从菜单「浏览文件」打开时直接落到右侧栏。
-设置：启动时自动打开（默认关）· 从菜单打开时放到右侧栏 · 延迟（ms）· 「现在打开」按钮
+### Workspace file tree in right sidebar
+Keeps the workspace file tree in the right sidebar; "Browse files" from the menu lands there directly.
+Settings: open on startup (off by default) · open in the right sidebar when invoked from the menu · delay (ms) · an "Open now" button
 
-## 主区域
+## Main area
 
-### 标签点击防误拖
-标签头是可拖拽元素，鼠标按下后移动约 5px Chromium 就启动拖拽并吞掉 click，表现为「点标签切不过去」。本模块在松开时判断总位移小于阈值（默认 10px）就补发一次 click；超过阈值视为真拖拽，完全不干预。
+### Tab click guard
+Tab headers are draggable, so moving the mouse about 5px after pressing makes Chromium start a drag and swallow the click, which feels like "clicking the tab does nothing". When the total movement on release is below the threshold (default 10px) this module re-dispatches one click; anything above the threshold is a real drag and is left completely alone.
 
-### 视图标签动作按钮
-数据库视图标签条的「⋯」菜单改为独立按钮打开（浮层），不再挤占标签宽度；滚轮可横向滚动标签条。
+### View tab action buttons
+The database view tab strip's "⋯" menu becomes a standalone button that opens a popover, so it no longer takes tab width; the mouse wheel scrolls the strip horizontally.
 
-## 安装与设置
+## Install and settings
 
-解压到 Components 插件目录得到 `cps-ui-tweaks/`，启用后在插件设置页逐项开关。
+Unzip into the Components plugin directory as `cps-ui-tweaks/` and enable it; each tweak has its own toggle on the plugin's settings page.
 
-## 兼容性
+## Compatibility
 
 - Obsidian 1.16.x · Components 3.1.x
-- `desktop` + `mobile`；「标签点击防误拖」「侧栏启动比例」只在桌面有效
-- 依赖 Components 的 DOM 类名（`.xdb--SessionList*`、`.xdb--Spinner` 等），大版本更新后可能需要适配
+- `desktop` + `mobile`; "Tab click guard" and "Sidebar startup ratio" are desktop-only
+- Relies on Components DOM class names (`.xdb--SessionList*`, `.xdb--Spinner`, …) and may need adapting after major updates
+- UI in Chinese or English
 
 ## License
 
