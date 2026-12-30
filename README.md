@@ -23,7 +23,7 @@ An **unofficial plugin pack for Obsidian Components (cpsAI / xdb)**. It fills th
 ## Install
 
 1. Download `<id>-v<version>.zip` for the plugins you want from [Releases](https://github.com/franvz9/cpsai-frankit/releases)
-2. Unzip into your vault's Components plugin directory so you end up with `<plugin dir>/<id>/{plugin.json, xdb-ai/main.js, …}`
+2. Unzip into your vault's Components plugin directory so you end up with `<plugin dir>/<id>/{plugin.json, main.js, styles.css}`
    - Components' documented default is `<VAULT>/.agents/plugins/`
    - If you changed the data directory in the cps settings, use the actual configured location (the author's vault uses `components/legacy-chat/plugins/`)
 3. In Obsidian, open cpsAI settings → Plugins → enable the plugin
@@ -48,9 +48,9 @@ scripts/pack.sh cps-xdb-tools
 
 ## Conventions inside this pack
 
-- One directory per plugin containing only `plugin.json` and `xdb-ai/`; **never commit data.json / secrets.json**
+- One directory per plugin containing only `plugin.json` and ``; **never commit data.json / secrets.json**
 - `plugin.json` carries a stable `id`, `version`, `authors`, and both `zh-CN` (default) and `en` texts
-- The entry `xdb-ai/main.js` is CommonJS; `require('@obsidian-components/ai-api')` is supplied by the loader and must not be bundled
+- The entry `main.js` is CommonJS; `require('@obsidian-components/ai-api')` is supplied by the loader and must not be bundled
 - Style classes are scoped by plugin or module prefix; unload must remove every document-level listener, observer and timer
 - UI strings: Chinese is the source language, English lives in `scripts/i18n_dicts.py`; run `scripts/build_i18n.py` after editing
 

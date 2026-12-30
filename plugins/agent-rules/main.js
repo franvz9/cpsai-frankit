@@ -334,8 +334,12 @@ exports.default = class AgentRulesPlugin extends Plugin {
   /** 设置界面。 */
   mountSettings() {
     const plugin = this;
-    this.api.setSettingsView(
-      class {
+    // Components 新版 API：setSettingsView 已移除，改为注册到设置面板（外部插件分组）。
+    // 返回的释放函数由框架在插件卸载时自动调用；这里保存只为重复挂载时先释放旧的。
+    this.settingsRelease?.();
+    this.settingsRelease = this.api.settingsPanel.registerItem({
+      groupId: 'external-plugins',
+      renderer: class {
         async mount(container) {
           this.container = container;
           // 拉一次 Agent 列表，给输入框做提示（list() 是异步的）
@@ -351,8 +355,8 @@ exports.default = class AgentRulesPlugin extends Plugin {
           }
           plugin.settingsContainer = undefined;
         }
-      }
-    );
+      },
+    });;
   }
 
   /** 可用 Agent（id + 展示名）。list() 是异步的，开机与打开设置时各拉一次。 */

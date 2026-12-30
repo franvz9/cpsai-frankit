@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 按 Components 插件惯例打包：<id>-v<version>.zip，解压得到 <id>/{plugin.json, xdb-ai/...}
+# 按 Components 插件惯例打包：<id>-v<version>.zip，解压得到 <id>/{plugin.json, ...}
 # 用法：scripts/pack.sh            → 打包 plugins/ 下全部插件到 dist/
 #       scripts/pack.sh cps-xdb-tools → 只打指定插件
 set -euo pipefail

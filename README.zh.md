@@ -22,7 +22,7 @@
 ## 安装
 
 1. 到 [Releases](https://github.com/franvz9/cpsai-frankit/releases) 下载所需插件的 `<id>-v<version>.zip`
-2. 解压到 Obsidian 库的 Components 插件目录，得到 `<插件目录>/<id>/{plugin.json, xdb-ai/main.js, …}`
+2. 解压到 Obsidian 库的 Components 插件目录，得到 `<插件目录>/<id>/{plugin.json, main.js, styles.css}`
    - Components 文档默认位置：`<VAULT>/.agents/plugins/`
    - 若你在 cps 设置里改过数据目录，以实际配置为准（本项目作者用的是 `components/legacy-chat/plugins/`）
 3. 打开 Obsidian → cpsAI 设置 → 插件 → 启用对应插件
@@ -47,9 +47,9 @@ scripts/pack.sh cps-xdb-tools
 
 ## 开发约定（本合集内部）
 
-- 每个插件一个目录，只含 `plugin.json` 与 `xdb-ai/`；**不提交 data.json / secrets.json**
+- 每个插件一个目录，只含 `plugin.json` 与 ``；**不提交 data.json / secrets.json**
 - `plugin.json` 必须有稳定的 `id`、`version`、`authors`，并提供 `zh-CN`（默认）与 `en` 文案
-- 入口 `xdb-ai/main.js` 为 CommonJS，`require('@obsidian-components/ai-api')` 由加载器提供，不要打包进来
+- 入口 `main.js` 为 CommonJS，`require('@obsidian-components/ai-api')` 由加载器提供，不要打包进来
 - 界面文字：中文为源语言，英文在 `scripts/i18n_dicts.py`；改完运行 `scripts/build_i18n.py`
 - 样式类名以插件或模块前缀作用域化；卸载时必须移除全部 document 级监听、观察器、定时器
 
