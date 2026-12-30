@@ -367,6 +367,7 @@ const TabActionsModule = {
     '[role="listbox"]',
     '.menu',
     '.xdb--SelectContent',
+    '[class*="components--Select"]',
   ].join(', '),
 
   DEFAULTS: Object.freeze({ enabled: true }),

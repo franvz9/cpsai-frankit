@@ -614,6 +614,7 @@ exports.default = class CpsXdbToolsPlugin extends Plugin {
     '[class*="popper"]',
     '.menu',
     '.xdb--SelectContent',
+    '[class*="components--Select"]',
   ].join(', '); // 类字段：赋值符号是 =，结尾分号不能省（类体内不自动补分号）
 
   /** 清空当前视图的多选状态（优先原生取消按钮，回退逐个反选） */
