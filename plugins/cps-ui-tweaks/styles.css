@@ -1,48 +1,10 @@
-/* cps-ui-tweaks —— 合并自三个插件的样式
- * ① 会话列表折叠（原 session-list-collapse）
- * ② 数据库视图标签动作按钮（原 view-tab-actions）
- * ③ 文件树右侧栏（无样式）
+/* cps-ui-tweaks —— 合并自多个插件的样式
+ * ① 数据库视图标签动作按钮（原 view-tab-actions）
+ * ② 隐藏左栏执行转圈动画
+ * （会话列表折叠样式已移除：Components 新版原生支持）
  */
 
-/* ---------- ① 会话列表「最近」折叠 ---------- */
-/* 不往 React 管理的 DOM 里插节点：只加属性 + 类，箭头用伪元素画。 */
-
-.xdb--SessionListHeading[data-dsh-collapse] {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  user-select: none;
-  border-radius: 4px;
-}
-
-.xdb--SessionListHeading[data-dsh-collapse]:hover {
-  color: var(--text-normal);
-}
-
-.xdb--SessionListHeading[data-dsh-collapse]::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  margin-right: 1px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  transform-origin: 50% 50%;
-  transition: transform 120ms ease;
-  opacity: 0.65;
-}
-
-.xdb--SessionListBlock.dsh-collapsed .xdb--SessionListHeading[data-dsh-collapse]::before {
-  transform: rotate(-45deg);
-}
-
-.xdb--SessionListBlock.dsh-collapsed .xdb--SessionListDivider,
-.xdb--SessionListBlock.dsh-collapsed .xdb--SessionListScroll {
-  display: none;
-}
-
-/* ---------- ③ 数据库视图标签动作按钮 ---------- */
+/* ---------- ① 数据库视图标签动作按钮 ---------- */
 /* 标签条的动作菜单改为 ⋯ 按钮打开的浮层，不再挤占标签宽度。 */
 
 .view-tab-actions-bar {

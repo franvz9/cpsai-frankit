@@ -23,8 +23,8 @@ EXACT = {
 },
 'cps-ui-tweaks': {
 'cpsAI 界面微调合集 —— 各功能独立开关与自定义参数':'cpsAI UI tweaks — each feature has its own toggle and parameters','侧栏':'Sidebar','主区域':'Main area',
-'会话列表折叠':'Collapse session list','在会话列表的「最近」标题上点一下即可收起/展开，状态会记住。':'Click the "Recent" heading in the session list to collapse or expand it; the state is remembered.',
-'启用折叠按钮':'Enable collapse button','当前：已收起':'Now: collapsed','当前：展开':'Now: expanded','收起':'Collapse','展开':'Expand','（已停用）':'(disabled)',
+
+'（已停用）':'(disabled)',
 '侧栏启动比例':'Sidebar startup ratio',
 '启动时按窗口宽度比例恢复侧栏（替代固定像素，适配不同尺寸窗口）。之后拖动侧栏仍自由，只在重新打开时套用比例。比例值可自定义。':'Restore sidebar widths as a share of the window on startup (instead of fixed pixels, so it adapts to any window size). Dragging stays free afterwards; the ratio only applies when reopened. Ratios are customizable.',
 '启动时按比例恢复侧栏宽度':'Restore sidebar widths by ratio on startup','左栏宽度占窗口':'Left sidebar width','右栏宽度占窗口':'Right sidebar width','最大宽度占窗口':'Max width','最小宽度':'Min width',

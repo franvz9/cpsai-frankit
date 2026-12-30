@@ -6,13 +6,6 @@ const UI_EXACT = {
   "cpsAI 界面微调合集 —— 各功能独立开关与自定义参数": "cpsAI UI tweaks — each feature has its own toggle and parameters",
   "侧栏": "Sidebar",
   "主区域": "Main area",
-  "会话列表折叠": "Collapse session list",
-  "在会话列表的「最近」标题上点一下即可收起/展开，状态会记住。": "Click the \"Recent\" heading in the session list to collapse or expand it; the state is remembered.",
-  "启用折叠按钮": "Enable collapse button",
-  "当前：已收起": "Now: collapsed",
-  "当前：展开": "Now: expanded",
-  "收起": "Collapse",
-  "展开": "Expand",
   "（已停用）": "(disabled)",
   "侧栏启动比例": "Sidebar startup ratio",
   "启动时按窗口宽度比例恢复侧栏（替代固定像素，适配不同尺寸窗口）。之后拖动侧栏仍自由，只在重新打开时套用比例。比例值可自定义。": "Restore sidebar widths as a share of the window on startup (instead of fixed pixels, so it adapts to any window size). Dragging stays free afterwards; the ratio only applies when reopened. Ratios are customizable.",
@@ -131,8 +124,9 @@ function trObserve(root) {
  * cps-ui-tweaks —— cpsAI 界面微调合集（B 组三插件合并）
  *
  * 模块（各自独立开关，互不影响；设置页按「侧栏 / 主区域」分组展示）：
- * 侧栏：collapse 会话列表「最近」分组折叠 · sidebarRatio 侧栏启动比例 ·
- *       spinnerGuard 隐藏左栏执行转圈 · treeRight 工作区文件树固定右侧栏
+ * 侧栏：sidebarRatio 侧栏启动比例 · spinnerGuard 隐藏左栏执行转圈 ·
+ *       treeRight 工作区文件树固定右侧栏
+ * （会话列表「最近」折叠已移除：Components 新版原生支持，见 cleanupLegacyCollapse）
  * 主区域：tabGuard 标签点击防误拖（原 tab-click-guard）· tabActions 视图标签「⋯」按钮化
  *
  * 共享基础设施：
@@ -143,163 +137,6 @@ function trObserve(root) {
  * 保留各原插件的行为细节与修复过的坑（WeakSet 去重、onApplicationReady 二次读设置、
  * fiber 只读探测、openPanel 拦截放行显式 pos 等）。
  */
-
-/* ================================ 模块 1：会话列表折叠 ================================ */
-
-/** 「最近」分组在各语言下的标题 */
-const HEADING_ALIASES = Object.freeze(['最近', 'Recent']);
-
-const CollapseModule = {
-  id: 'collapse',
-  label: '会话列表折叠',
-  DEFAULTS: Object.freeze({ enabled: true, label: '最近', collapsed: false }),
-  ATTR: 'data-dsh-collapse',
-  BLOCK_COLLAPSED: 'dsh-collapsed',
-  SCAN_DELAY: 150,
-
-  normalize(raw, fallback) {
-    const d = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-    return {
-      enabled: typeof d.enabled === 'boolean' ? d.enabled : fallback.enabled,
-      label: typeof d.label === 'string' && d.label.trim() ? d.label.trim() : fallback.label,
-      collapsed: typeof d.collapsed === 'boolean' ? d.collapsed : fallback.collapsed,
-    };
-  },
-
-  /** 绑定模块运行时状态 */
-  init(mod) {
-    mod.timer = undefined;
-    mod.clickHandler = undefined;
-    mod.keyHandler = undefined;
-    mod.handledEvents = new WeakSet();
-  },
-
-  scan(mod, plugin) {
-    const doc = plugin.doc;
-    if (!doc?.body) return;
-    const blocks = doc.querySelectorAll('.xdb--SessionListBlock');
-    for (const block of blocks) {
-      const heading = block.querySelector('.xdb--SessionListHeading');
-      if (!heading) continue;
-      // 分组标题随应用语言变化（最近 / Recent）；内置别名 + 用户自定义文字任一命中即可
-      if (!HEADING_ALIASES.includes(heading.textContent.trim()) && heading.textContent.trim() !== mod.settings.label) continue;
-      const active = mod.settings.enabled;
-      if (active) {
-        if (!heading.hasAttribute(this.ATTR)) heading.setAttribute(this.ATTR, '');
-        if (!heading.hasAttribute('role')) heading.setAttribute('role', 'button');
-        if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '0');
-      } else if (heading.hasAttribute(this.ATTR)) {
-        heading.removeAttribute(this.ATTR);
-        heading.removeAttribute('role');
-        heading.removeAttribute('tabindex');
-      }
-      block.classList.toggle(this.BLOCK_COLLAPSED, active && mod.settings.collapsed);
-      heading.setAttribute('aria-expanded', String(!(active && mod.settings.collapsed)));
-    }
-  },
-
-  scheduleScan(mod, plugin) {
-    if (mod.timer !== undefined) return;
-    const view = plugin.doc?.defaultView ?? globalThis;
-    mod.timer = view.setTimeout(() => {
-      mod.timer = undefined;
-      this.scan(mod, plugin);
-    }, this.SCAN_DELAY);
-  },
-
-  toggle(mod, plugin) {
-    mod.settings.collapsed = !mod.settings.collapsed;
-    this.scan(mod, plugin);
-    plugin.scheduleSave();
-  },
-
-  bindEvents(mod, plugin) {
-    const doc = plugin.doc;
-    if (!doc?.body) return;
-    mod.clickHandler = (ev) => {
-      if (mod.handledEvents.has(ev)) return;
-      const h = ev.target?.closest?.('.xdb--SessionListHeading[data-dsh-collapse]');
-      if (!h) return;
-      mod.handledEvents.add(ev);
-      ev.preventDefault();
-      ev.stopPropagation();
-      this.toggle(mod, plugin);
-    };
-    mod.keyHandler = (ev) => {
-      if (ev.key !== 'Enter' && ev.key !== ' ') return;
-      if (mod.handledEvents.has(ev)) return;
-      const h = ev.target?.closest?.('.xdb--SessionListHeading[data-dsh-collapse]');
-      if (!h) return;
-      mod.handledEvents.add(ev);
-      ev.preventDefault();
-      ev.stopPropagation();
-      this.toggle(mod, plugin);
-    };
-    doc.addEventListener('click', mod.clickHandler, true);
-    doc.addEventListener('keydown', mod.keyHandler, true);
-  },
-
-  unbindEvents(mod, plugin) {
-    const doc = plugin.doc;
-    if (doc && mod.clickHandler) doc.removeEventListener('click', mod.clickHandler, true);
-    if (doc && mod.keyHandler) doc.removeEventListener('keydown', mod.keyHandler, true);
-    mod.clickHandler = undefined;
-    mod.keyHandler = undefined;
-    mod.handledEvents = new WeakSet();
-  },
-
-  dispose(mod, plugin) {
-    const view = plugin.doc?.defaultView ?? globalThis;
-    if (mod.timer !== undefined) {
-      view.clearTimeout(mod.timer);
-      mod.timer = undefined;
-    }
-    this.unbindEvents(mod, plugin);
-  },
-
-  renderSettings(mod, plugin, container, rerenderAll) {
-    const doc = container.ownerDocument;
-    const hint = doc.createElement('p');
-    hint.textContent = '在会话列表的「最近」标题上点一下即可收起/展开，状态会记住。';
-    hint.style.cssText = 'font-size:12px;opacity:.65;margin:0;';
-    container.appendChild(hint);
-
-    const toggleRow = doc.createElement('label');
-    toggleRow.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer;';
-    const box = doc.createElement('input');
-    box.type = 'checkbox';
-    box.checked = mod.settings.enabled;
-    box.addEventListener('change', () => {
-      mod.settings.enabled = box.checked;
-      this.scan(mod, plugin);
-      if (box.checked) this.bindEvents(mod, plugin);
-      else this.unbindEvents(mod, plugin);
-      plugin.scheduleSave();
-      rerenderAll();
-    });
-    const span = doc.createElement('span');
-    span.textContent = '启用折叠按钮';
-    toggleRow.append(box, span);
-    container.appendChild(toggleRow);
-
-    const stateRow = doc.createElement('div');
-    stateRow.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:12px;';
-    const stateText = doc.createElement('span');
-    stateText.textContent = mod.settings.collapsed ? '当前：已收起' : '当前：展开';
-    stateText.style.opacity = '0.7';
-    const flip = doc.createElement('button');
-    flip.type = 'button';
-    flip.textContent = mod.settings.collapsed ? '展开' : '收起';
-    flip.style.cssText =
-      'padding:4px 10px;border-radius:6px;border:1px solid var(--background-modifier-border);background:var(--interactive-normal);color:var(--text-normal);cursor:pointer;font-size:12px;';
-    flip.addEventListener('click', () => {
-      this.toggle(mod, plugin);
-      rerenderAll();
-    });
-    stateRow.append(stateText, flip);
-    container.appendChild(stateRow);
-  },
-};
 
 /* ================================ 模块 2：文件树右侧栏 ================================ */
 
@@ -1226,7 +1063,6 @@ const TabGuardModule = {
 /* ================================ 插件主体 ================================ */
 
 const DEFAULTS = Object.freeze({
-  collapse: CollapseModule.DEFAULTS,
   treeRight: TreeRightModule.DEFAULTS,
   tabActions: TabActionsModule.DEFAULTS,
   sidebarRatio: SidebarRatioModule.DEFAULTS,
@@ -1237,7 +1073,6 @@ const DEFAULTS = Object.freeze({
 function normalizeAll(raw) {
   const d = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   return {
-    collapse: CollapseModule.normalize(d.collapse, DEFAULTS.collapse),
     treeRight: TreeRightModule.normalize(d.treeRight, DEFAULTS.treeRight),
     tabActions: TabActionsModule.normalize(d.tabActions, DEFAULTS.tabActions),
     sidebarRatio: SidebarRatioModule.normalize(d.sidebarRatio, DEFAULTS.sidebarRatio),
@@ -1249,7 +1084,6 @@ function normalizeAll(raw) {
 // 顺序只决定设置页的展示顺序（各处遍历都与顺序无关）。
 // 按界面区域分组：侧栏（左栏 → 左右栏 → 右栏）→ 主区域（标签页 → 标签页内内容）
 const MODULE_DEFS = [
-  { key: 'collapse', def: CollapseModule, hasRescan: true, group: '侧栏' },
   { key: 'sidebarRatio', def: SidebarRatioModule, hasRescan: true, group: '侧栏' },
   { key: 'spinnerGuard', def: SpinnerGuardModule, hasRescan: true, group: '侧栏' },
   { key: 'treeRight', def: TreeRightModule, hasRescan: false, group: '侧栏' },
@@ -1301,7 +1135,7 @@ exports.default = class CpsUiTweaksPlugin extends Plugin {
   }
 
   async onApplicationReady() {
-    // onResolving 阶段可能读到旧数据，这里再读一次兜底（原 session-list-collapse 的坑）
+    // onResolving 阶段可能读到旧数据，这里再读一次兜底
     await this.reloadSettings();
     this.syncModuleSettings();
     this.ensureDocument();
@@ -1316,8 +1150,6 @@ exports.default = class CpsUiTweaksPlugin extends Plugin {
       } else if (key === 'treeRight') {
         def.installInterceptor(mod, this);
         if (mod.settings.autoOpen) def.scheduleOpen(mod, this);
-      } else if (key === 'collapse') {
-        if (mod.settings.enabled) def.bindEvents.call(def, mod, this);
       } else if (key === 'sidebarRatio') {
         if (mod.settings.enabled) def.scheduleApply(mod, this);
       } else if (key === 'tabGuard') {
@@ -1325,8 +1157,24 @@ exports.default = class CpsUiTweaksPlugin extends Plugin {
       }
     }
 
+    this.cleanupLegacyCollapse();
     this.observe();
     this.rescanAll();
+  }
+
+  /**
+   * 旧版「会话列表折叠」模块（≤1.5.x）给分组打的标记。Components 新版已原生支持折叠，
+   * 模块已移除；这里清掉残留，避免之前被收起的分组一直收着。
+   */
+  cleanupLegacyCollapse() {
+    const doc = this.ensureDocument();
+    if (!doc?.body) return;
+    doc.querySelectorAll('.dsh-collapsed').forEach((el) => el.classList.remove('dsh-collapsed'));
+    doc.querySelectorAll('[data-dsh-collapse]').forEach((el) => {
+      el.removeAttribute('data-dsh-collapse');
+      el.removeAttribute('aria-expanded');
+      if (el.getAttribute('role') === 'button') el.removeAttribute('role');
+    });
   }
 
   /** 把顶层 settings 分发到各模块（reloadSettings 后调用） */
@@ -1365,7 +1213,7 @@ exports.default = class CpsUiTweaksPlugin extends Plugin {
       this.observerTimer = view.setTimeout(() => {
         this.observerTimer = undefined;
         this.rescanAll();
-      }, CollapseModule.SCAN_DELAY);
+      }, 150);
     });
     this.observer.observe(doc.body, { childList: true, subtree: true });
   }
@@ -1384,8 +1232,7 @@ exports.default = class CpsUiTweaksPlugin extends Plugin {
       const mod = this.mods[key];
       if (!hasRescan || !mod.settings.enabled) continue;
       try {
-        if (key === 'collapse') def.scan.call(def, mod, this);
-        else if (key === 'tabActions') def.sync.call(def, mod);
+        if (key === 'tabActions') def.sync.call(def, mod);
         else if (key === 'sidebarRatio') def.rescan.call(def, mod, this);
         else if (key === 'spinnerGuard') def.scan.call(def, mod, this);
       } catch {

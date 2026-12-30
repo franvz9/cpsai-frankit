@@ -667,6 +667,8 @@ exports.default = class CpsXdbToolsPlugin extends Plugin {
     this.popTr = undefined;
     this.popTr?.();
     this.popTr = undefined;
+    this.popTr?.();
+    this.popTr = undefined;
     this.popover?.remove();
     this.popover = undefined;
   }
@@ -847,6 +849,8 @@ exports.default = class CpsXdbToolsPlugin extends Plugin {
     this.popTr = trObserve(pop);
     this.popTr?.();
     this.popTr = trObserve(pop);
+    this.popTr?.();
+    this.popTr = trObserve(pop);
   }
 
   openAllFieldsMenu(anchorEl, db, allFields, rowIds) {
@@ -877,6 +881,8 @@ exports.default = class CpsXdbToolsPlugin extends Plugin {
     }
     doc.body.appendChild(pop);
     this.popover = pop;
+    this.popTr?.();
+    this.popTr = trObserve(pop);
     this.popTr?.();
     this.popTr = trObserve(pop);
     this.popTr?.();
