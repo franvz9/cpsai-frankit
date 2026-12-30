@@ -2,13 +2,10 @@
 
 [中文说明](README.zh.md)
 
-Six independent interface tweaks, each with its own toggle. The settings page is grouped into **Sidebar** and **Main area**.
+> Since 2.0 the "Collapse session list" module is gone: Components now supports collapsing natively. Leftover marks from the old module are cleaned up on load.
+Five independent interface tweaks, each with its own toggle. The settings page is grouped into **Sidebar** and **Main area**.
 
 ## Sidebar
-
-### Collapse session list
-Click the "Recent" heading in the session list to collapse or expand it; the state is remembered.
-Settings: enable toggle · heading text (default "Recent") · collapsed or expanded by default
 
 ### Sidebar startup ratio
 Restores left / right sidebar widths as a percentage of the window each time Obsidian opens (native Obsidian only sets them once per window change). It goes through Obsidian's own `split.setSize`, so dragging during a session stays free and is never locked in.

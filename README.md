@@ -17,7 +17,7 @@ An **unofficial plugin pack for Obsidian Components (cpsAI / xdb)**. It fills th
 | --- | --- | --- |
 | **cps-xdb-tools** | XDB view enhancements: click-to-edit · Notion-style batch property editing · pinned selection bar | [README](plugins/cps-xdb-tools/README.md) |
 | **cps-xdb-router** | Decides which values a cell dropdown offers, per field × row type; optionally rejects out-of-domain writes | [README](plugins/cps-xdb-router/README.md) |
-| **cps-ui-tweaks** | Six independently toggleable UI tweaks (Sidebar / Main area) | [README](plugins/cps-ui-tweaks/README.md) |
+| **cps-ui-tweaks** | Five independently toggleable UI tweaks (Sidebar / Main area) | [README](plugins/cps-ui-tweaks/README.md) |
 | **agent-rules** | Inject configurable system-level rules into every Agent, per platform / Agent | [README](plugins/agent-rules/README.md) |
 
 ## Install
