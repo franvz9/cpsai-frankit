@@ -34,7 +34,7 @@ An **unofficial plugin pack for Obsidian Components (cpsAI / xdb)**. It fills th
 
 ## Compatibility
 
-- Developed and verified on **Obsidian 1.16.x + Components 3.1.x (December 2025 build)**
+- Current release targets **Components 3.1.261230** (Obsidian 1.16.x): package spec `main.js`/`styles.css` at the plugin root, settings via `api.settingsPanel.registerItem`
 - `cps-ui-tweaks` and `cps-xdb-tools` rely on DOM class names that Components renders (`.xdb--*`, `.components--Xdb*`) and may need an update after a major Components release
 - In `cps-ui-tweaks`, "Hide running spinner" only matters on macOS translucent windows (vibrancy); `Tab click guard` is desktop-only
 - The other plugins only use public Components service APIs (`pluginManager`, `messageTransformerManager`, …)

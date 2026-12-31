@@ -33,7 +33,7 @@
 
 ## 兼容性
 
-- 在 **Obsidian 1.16.x + Components 3.1.x（2025-12 构建）** 上开发验证
+- 当前版本适配 **Components 3.1.261230**（Obsidian 1.16.x）：包结构 `main.js`/`styles.css` 在插件根目录，设置页走 `api.settingsPanel.registerItem`
 - `cps-ui-tweaks` 与 `cps-xdb-tools` 依赖 Components 渲染出来的 DOM 类名（如 `.xdb--*`、`.components--Xdb*`），Components 大版本更新后可能需要适配
 - `cps-ui-tweaks` 的「隐藏执行转圈动画」只对 macOS 透明窗口（vibrancy）有意义；`tabGuard` 仅桌面生效
 - 其余插件只走 Components 公开的服务 API（`pluginManager` / `messageTransformerManager` 等）

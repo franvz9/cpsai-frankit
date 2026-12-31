@@ -49,7 +49,7 @@ Unzip into the Components plugin directory as `cps-xdb-tools/` and enable it in 
 
 ## Compatibility
 
-Obsidian 1.16.x · Components 3.1.x · desktop and mobile · UI in Chinese or English
+Obsidian 1.16.x · Components 3.1.261230 · desktop and mobile · UI in Chinese or English
 
 ## License
 

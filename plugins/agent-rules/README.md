@@ -60,7 +60,7 @@ The Agent list comes from `agentManager`, so there are no ids to type.
 
 ## Compatibility
 
-Obsidian 1.16.x · Components 3.1.x · desktop and mobile · UI in Chinese or English
+Obsidian 1.16.x · Components 3.1.261230 · desktop and mobile · UI in Chinese or English
 
 ## License
 

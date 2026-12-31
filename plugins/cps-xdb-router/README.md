@@ -69,7 +69,7 @@ Unzip into the Components plugin directory as `cps-xdb-router/`, enable it, then
 
 ## Compatibility
 
-Obsidian 1.16.x · Components 3.1.x (verified on 3.1.261210) · desktop and mobile · UI in Chinese or English
+Obsidian 1.16.x · Components 3.1.261230 · desktop and mobile · UI in Chinese or English
 
 ## License
 
